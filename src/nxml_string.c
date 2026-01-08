@@ -24,6 +24,8 @@
 
 #include "nxml.h"
 
+#include "nxml_internal.h"
+
 char *__nxml_string_no_space(char *str) {
   char *ret;
   int i, j;

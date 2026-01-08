@@ -24,6 +24,8 @@
 
 #include "nxml.h"
 
+#include "nxml_internal.h"
+
 static int __nxml_parse_unique_attribute(nxml_attr_t *attr, char *name) {
   /*
    * Rule [40] - Well-formedness contraint: Unique Att Spec

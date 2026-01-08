@@ -1,0 +1,61 @@
+cmake_minimum_required(VERSION 3.6)
+
+project(nxml VERSION 0.18.5)
+
+option(LIBNXML_ENABLE_SHARED_LIB "Build as shared library" ON)
+
+
+set(VERSION ${nxml_VERSION})
+set(LIBNXML_VERSION_STRING ${nxml_VERSION})
+set(LIBNXML_MAJOR_VERSION ${nxml_VERSION_MAJOR})
+set(LIBNXML_MINOR_VERSION ${nxml_VERSION_MINOR})
+set(LIBNXML_MICRO_VERSION ${nxml_VERSION_PATCH})
+
+
+# Generate nxml.h from nxml.h.in
+configure_file(
+    ${nxml_SOURCE_DIR}/nxml.h.in
+    ${nxml_BINARY_DIR}/nxml.h
+)
+
+file(GLOB SRCS "*.c")
+
+set(LIBMRSS_PUBLIC_HDRS ${nxml_BINARY_DIR}/nxml.h)
+set(LIBMRSS_PUBLIC_HDRS mrss_internal.h)
+
+
+#Generate the shared library from the library sources
+if(LIBNXML_ENABLE_SHARED_LIB)
+add_library(nxml SHARED ${SRCS})
+else()
+add_library(nxml STATIC ${SRCS})
+endif()
+
+add_library(libnxml::nxml ALIAS nxml)
+
+target_compile_definitions(nxml PRIVATE HAVE_CONFIG_H)
+
+target_include_directories(
+        nxml
+        PUBLIC $<BUILD_INTERFACE:${nxml_BINARY_DIR}>
+               $<BUILD_INTERFACE:${nxml_SOURCE_DIR}>
+               $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
+			   
+target_link_libraries(nxml PRIVATE CURL::libcurl)
+
+set_target_properties(nxml
+        PROPERTIES EXPORT_NAME nxml
+                   OUTPUT_NAME nxml
+				   PUBLIC_HEADER ${nxml_BINARY_DIR}/nxml.h)
+				   
+install(TARGETS nxml
+            EXPORT nxml-targets
+            RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+            ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+            LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+			PUBLIC_HEADER DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
+
+install(EXPORT nxml-targets
+    FILE nxml-targets.cmake
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/nxml
+)
